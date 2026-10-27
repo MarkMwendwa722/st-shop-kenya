@@ -34,7 +34,7 @@ export function CheckoutPage() {
             <CheckCircle2 size={25} />
             <h1 style={{ fontSize: 25, marginTop: 12 }}>Your demo order is noted.</h1>
             <p>
-              Order reference <strong>{confirmed.id}</strong>. No payment has been taken. Zentora
+              Order reference <strong>{confirmed.id}</strong>. No payment has been taken. ST SHOP
               would contact you on {confirmed.phone} to confirm availability and delivery.
             </p>
             <Link className="btn btn-blue" href={`/account/orders/${confirmed.id}`}>

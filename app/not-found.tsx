@@ -10,7 +10,7 @@ export default function NotFound() {
         The page may have moved, or the address may be incorrect.
       </p>
       <Link className="btn btn-blue" href="/">
-        Return to Zentora <ArrowRight size={14} />
+        Return to ST SHOP <ArrowRight size={14} />
       </Link>
     </main>
   );

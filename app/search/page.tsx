@@ -4,7 +4,7 @@ import type { SearchParamsInput } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search the Zentora collection of locally stocked products.',
+  description: 'Search the ST SHOP collection of locally stocked products.',
 };
 
 const first = (value: string | string[] | undefined) =>

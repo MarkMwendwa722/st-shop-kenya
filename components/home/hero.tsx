@@ -56,7 +56,7 @@ export function Hero() {
             </Link>
             <a
               className="btn btn-light"
-              href={waLink('Hello Zentora, I am interested in your current stock.')}
+              href={waLink('Hello ST SHOP, I am interested in your current stock.')}
               target="_blank"
               rel="noreferrer"
               data-testid="link-hero-whatsapp"

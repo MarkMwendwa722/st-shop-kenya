@@ -68,7 +68,7 @@ function ProductFilters({
       </div>
       <div className="filter-group">
         <h4>Brand</h4>
-        {['Zoom Bikes', 'Modio', 'Nunix Appliances', 'Bosch / Beijing', 'Zentora Home', 'Beijing'].map(
+        {['Zoom Bikes', 'Modio', 'Nunix Appliances', 'Bosch / Beijing', 'ST SHOP Home', 'Beijing'].map(
           (brand) => (
             <label className="filter-option" key={brand}>
               <input

@@ -13,7 +13,7 @@ export function Footer() {
               </span>
               <span>
                 <span className="brand-name" style={{ color: 'white' }}>
-                  Zentora.
+                  ST SHOP.
                 </span>
                 <span className="brand-sub" style={{ color: '#aebdc9' }}>
                   Everyday essentials · KE
@@ -52,14 +52,14 @@ export function Footer() {
             <h4>HERE TO HELP</h4>
             <Link href="/help">Help center</Link>
             <Link href="/contact">Contact us</Link>
-            <Link href="/about">About Zentora</Link>
+            <Link href="/about">About ST SHOP</Link>
             <Link href="/returns">Returns & refunds</Link>
             <Link href="/terms">Terms & conditions</Link>
             <Link href="/privacy">Privacy policy</Link>
           </div>
         </div>
         <div className="footer-bottom">
-          © 2025 Zentora Kenya · Locally rooted in Nairobi, delivering across Kenya.
+          © 2025 ST SHOP Kenya · Locally rooted in Nairobi, delivering across Kenya.
         </div>
       </div>
     </footer>

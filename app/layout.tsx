@@ -14,24 +14,24 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 const description =
-  'Zentora is a Nairobi CBD retailer for practical everyday finds — appliances, agriculture equipment, bikes, tablets and home goods, with pickup and countrywide delivery.';
+  'ST SHOP is a Nairobi CBD retailer for practical everyday finds — appliances, agriculture equipment, bikes, tablets and home goods, with pickup and countrywide delivery.';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Zentora Kenya | Everyday finds',
-    template: '%s — Zentora Kenya',
+    default: 'ST SHOP Kenya | Everyday finds',
+    template: '%s — ST SHOP Kenya',
   },
   description,
   robots: { index: true, follow: true },
   icons: { icon: '/favicon.svg' },
   openGraph: {
-    title: 'Zentora Store',
+    title: 'ST SHOP',
     description,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Zentora Store',
+    title: 'ST SHOP',
     description,
   },
 };

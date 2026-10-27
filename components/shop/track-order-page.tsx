@@ -44,7 +44,7 @@ export function TrackOrderPage() {
                   <strong>{step}</strong>
                   <small>
                     {index === 0
-                      ? 'Demo status · Zentora order received'
+                      ? 'Demo status · ST SHOP order received'
                       : 'Status updates will be confirmed by our team'}
                   </small>
                 </div>

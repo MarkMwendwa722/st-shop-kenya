@@ -76,7 +76,7 @@ export function Header() {
             </span>
             <span>
               <span className="brand-name">
-                Zentora<span style={{ color: '#23b770' }}>.</span>
+                ST SHOP<span style={{ color: '#23b770' }}>.</span>
               </span>
               <span className="brand-sub">Everyday essentials · KE</span>
             </span>
@@ -126,7 +126,7 @@ export function Header() {
           <div className="header-actions">
             <a
               className="header-action"
-              href={waLink('Hello Zentora, I have a question about your products.')}
+              href={waLink('Hello ST SHOP, I have a question about your products.')}
               target="_blank"
               rel="noreferrer"
               data-testid="link-whatsapp-sales"

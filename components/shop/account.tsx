@@ -36,7 +36,7 @@ export function AccountPage() {
     <main className="container page-main">
       <div className="section-heading">
         <div>
-          <h1 style={{ fontSize: 27, margin: 0 }}>Your Zentora account</h1>
+          <h1 style={{ fontSize: 27, margin: 0 }}>Your ST SHOP account</h1>
           <p>Demo account tools to keep your shopping organised.</p>
         </div>
       </div>

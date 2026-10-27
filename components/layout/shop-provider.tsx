@@ -9,9 +9,9 @@ import {
 } from 'react';
 import { products } from '@/lib/data/products';
 
-const CART_KEY = 'zentora-cart-v1';
-const WISH_KEY = 'zentora-wishlist-v1';
-const ORDERS_KEY = 'zentora-orders-v1';
+const CART_KEY = 'st-shop-cart-v1';
+const WISH_KEY = 'st-shop-wishlist-v1';
+const ORDERS_KEY = 'st-shop-orders-v1';
 
 export type CartRow = { productId: string; quantity: number };
 export type Order = {

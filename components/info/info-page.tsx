@@ -10,9 +10,9 @@ const infoContent: Record<
 > = {
   about: {
     title: 'Everyday finds, with a local team behind them.',
-    tag: 'About Zentora',
+    tag: 'About ST SHOP',
     body: [
-      'Zentora is a Nairobi CBD-based Kenyan retailer for practical products that make everyday life, work and small businesses easier.',
+      'ST SHOP is a Nairobi CBD-based Kenyan retailer for practical products that make everyday life, work and small businesses easier.',
       'Our shelves bring together appliances, agriculture and incubator equipment, bikes, tablets, tools and home goods. We focus on clear product information, friendly help and convenient ways to shop.',
     ],
     points: [
@@ -23,7 +23,7 @@ const infoContent: Record<
   },
   contact: {
     title: 'Talk to a real person.',
-    tag: 'Contact Zentora',
+    tag: 'Contact ST SHOP',
     body: [
       'Questions about stock, delivery or choosing the right product? Our Nairobi team is happy to help.',
     ],
@@ -37,12 +37,12 @@ const infoContent: Record<
     title: 'A little help goes a long way.',
     tag: 'Help center',
     body: [
-      'We want shopping with Zentora to feel straightforward. Here are the basics for local pickup, delivery and placing an order.',
+      'We want shopping with ST SHOP to feel straightforward. Here are the basics for local pickup, delivery and placing an order.',
     ],
     points: [
       'Order through the website demo or message our team on WhatsApp',
       'Choose Nairobi delivery, countrywide courier or CBD pickup at checkout',
-      'Payment preferences are discussed and confirmed directly with Zentora',
+      'Payment preferences are discussed and confirmed directly with ST SHOP',
       'Use Track order for a sample frontend tracking timeline',
     ],
   },
@@ -63,7 +63,7 @@ const infoContent: Record<
     title: 'Straightforward terms for shopping.',
     tag: 'Terms & conditions',
     body: [
-      'These terms describe the intended use of the Zentora demo storefront. All products and order data are examples for demonstration.',
+      'These terms describe the intended use of the ST SHOP demo storefront. All products and order data are examples for demonstration.',
     ],
     points: [
       'Prices and availability shown are mock data and may change',
@@ -111,7 +111,7 @@ export function InfoPage({ kind }: { kind: InfoKind }) {
           <div className="contact-actions">
             <a
               className="btn btn-green"
-              href={waLink('Hello Zentora, I have a question.')}
+              href={waLink('Hello ST SHOP, I have a question.')}
               target="_blank"
               rel="noreferrer"
             >

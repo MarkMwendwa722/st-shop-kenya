@@ -124,7 +124,7 @@ export function OrderDetailPage({ id }: { id: string }) {
             <strong>{money(order.total)}</strong>
           </div>
           <p style={{ fontSize: 10, color: '#778694' }}>
-            No payment was collected. Zentora would confirm your order with you directly.
+            No payment was collected. ST SHOP would confirm your order with you directly.
           </p>
         </div>
       </div>

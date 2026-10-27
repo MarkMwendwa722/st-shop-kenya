@@ -65,7 +65,7 @@ export function DemoFormPage({ register = false }: { register?: boolean }) {
             </form>
           )}
           <p className="auth-switch">
-            {register ? 'Already have an account?' : 'New to Zentora?'}{' '}
+            {register ? 'Already have an account?' : 'New to ST SHOP?'}{' '}
             <Link href={register ? '/account/login' : '/account/register'}>
               {register ? 'Sign in' : 'Create an account'}
             </Link>

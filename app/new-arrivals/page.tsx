@@ -5,7 +5,7 @@ import type { SearchParamsInput } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'New arrivals',
-  description: 'Freshly stocked products from the Zentora team.',
+  description: 'Freshly stocked products from the ST SHOP team.',
 };
 
 export default async function NewArrivalsPage({
@@ -16,7 +16,7 @@ export default async function NewArrivalsPage({
   return (
     <CatalogPage
       title="Just arrived"
-      description="Freshly stocked products from the Zentora team."
+      description="Freshly stocked products from the ST SHOP team."
       productsSubset={products.filter((p) => !!p.isNew)}
       searchParams={await searchParams}
     />

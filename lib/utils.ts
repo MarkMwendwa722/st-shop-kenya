@@ -7,7 +7,7 @@ export const waLink = (message: string) =>
 
 export const productWa = (product: Product, quantity = 1) =>
   waLink(
-    `Hello Zentora, I want to order ${product.name}${quantity > 1 ? ` (quantity ${quantity})` : ''}.`,
+    `Hello ST SHOP, I want to order ${product.name}${quantity > 1 ? ` (quantity ${quantity})` : ''}.`,
   );
 
 export type SearchParamsInput = Record<string, string | string[] | undefined>;

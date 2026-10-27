@@ -1,6 +1,6 @@
-# ST SHOP — Zentora Kenya Storefront
+# ST SHOP Kenya Storefront
 
-A demo ecommerce storefront for Zentora, a Nairobi CBD retailer of practical
+A demo ecommerce storefront for ST SHOP, a Nairobi CBD retailer of practical
 everyday finds — appliances, agriculture equipment, bikes, tablets, tools and
 home goods. Built with Next.js (App Router), React 19 and Tailwind CSS v4.
 
@@ -49,8 +49,8 @@ public/               Favicon and robots.txt
 ## Notes
 
 - Product artwork is icon-based (Lucide); there are no product photographs.
-- localStorage keys `zentora-cart-v1`, `zentora-wishlist-v1` and
-  `zentora-orders-v1` preserve the previous storefront's data format.
+- localStorage keys `st-shop-cart-v1`, `st-shop-wishlist-v1` and
+  `st-shop-orders-v1` preserve the previous storefront's data format.
 - Checkout creates a local demo order only — no real order is submitted.
 
 ## Deployment

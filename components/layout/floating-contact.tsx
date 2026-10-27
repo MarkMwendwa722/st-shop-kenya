@@ -6,10 +6,10 @@ export function FloatingContact() {
     <div className="floating-contact">
       <a
         className="float-btn float-wa"
-        href={waLink('Hello Zentora, I would like some help.')}
+        href={waLink('Hello ST SHOP, I would like some help.')}
         target="_blank"
         rel="noreferrer"
-        aria-label="WhatsApp Zentora"
+        aria-label="WhatsApp ST SHOP"
         data-testid="link-floating-whatsapp"
       >
         <MessageCircle size={21} />
@@ -17,7 +17,7 @@ export function FloatingContact() {
       <a
         className="float-btn float-phone"
         href="tel:+254795974591"
-        aria-label="Call Zentora"
+        aria-label="Call ST SHOP"
         data-testid="link-floating-phone"
       >
         <Phone size={19} />

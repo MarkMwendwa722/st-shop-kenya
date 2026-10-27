@@ -96,7 +96,7 @@ export function TrustBanner() {
   return (
     <section className="trust-banner">
       <div>
-        <span className="eyebrow">Visit Zentora in Nairobi CBD</span>
+        <span className="eyebrow">Visit ST SHOP in Nairobi CBD</span>
         <h2>Want to see it before you buy?</h2>
         <p>
           Our team can walk you through products, help you compare options and arrange a convenient

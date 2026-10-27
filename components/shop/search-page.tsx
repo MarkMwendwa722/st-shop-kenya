@@ -31,7 +31,7 @@ export function SearchPage({ q, category }: { q: string; category: string }) {
       <ProductGrid
         items={matching}
         emptyTitle="No matches found"
-        emptyText="Try a different term, or browse the full Zentora collection."
+        emptyText="Try a different term, or browse the full ST SHOP collection."
       />
     </main>
   );
