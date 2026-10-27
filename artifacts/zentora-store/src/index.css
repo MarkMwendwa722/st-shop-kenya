@@ -123,7 +123,7 @@
 .category-menu a:hover { background:#f5f8fa; color:#004b87; }
 .page-main { min-height:55vh; padding:27px 0 55px; }
 .hero-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(270px, .95fr); gap:18px; }
-.hero-panel { position:relative; min-height:420px; overflow:hidden; border-radius:24px; padding:34px 38px; display:flex; align-items:flex-start; color:#fff; background:linear-gradient(130deg,#07365e,#004b87 62%,#174d72); }
+.hero-panel { position:relative; min-height:420px; overflow:hidden; border-radius:24px; padding:34px 38px; display:flex; flex-direction:column; align-items:flex-start; color:#fff; background:linear-gradient(130deg,#07365e,#004b87 62%,#174d72); }
 .hero-panel:after { content:""; position:absolute; width:360px;height:360px; right:0; top:20px; border-radius:50%; background:#ffffff09; border:1px solid #ffffff11; box-shadow:0 0 0 40px #ffffff06,0 0 0 80px #ffffff04; }
 .hero-copy { max-width:58%; position:relative; z-index:2; }
 .eyebrow { display:inline-flex; gap:7px; align-items:center; font-size:10px; font-weight:800; color:#b7f0cf; background:#ffffff12; border:1px solid #ffffff26; border-radius:99px; padding:7px 11px; }
@@ -140,7 +140,7 @@
 .btn-green { background:#1db66b; color:white; }
 .btn-soft { background:#edf4f8; color:#17466b; }
 .btn-danger { background:#fff0f1; color:#ba3d52; }
-.hero-stats { display:flex; gap:28px; position:absolute; bottom:24px; left:38px; z-index:2; border-top:1px solid #ffffff2b; padding-top:13px; width:52%; }
+.hero-stats { display:flex; gap:28px; position:relative; margin-top:24px; z-index:2; border-top:1px solid #ffffff2b; padding-top:13px; width:52%; }
 .hero-stat strong { display:block; font-size:16px; color:#fff; }
 .hero-stat span { color:#c1d1dd; font-size:9px; }
 .hero-aside { display:grid; gap:14px; }
@@ -362,10 +362,10 @@
  .category-nav { display:none; }
  .mobile-category-row { display:flex;gap:7px;overflow:auto;padding:0 14px 10px;white-space:nowrap;scrollbar-width:none; }
  .mobile-category-row a,.mobile-category-row button { color:#435c70;text-decoration:none;border:1px solid #e3e8ec;border-radius:99px;background:white;padding:7px 10px;font-size:9px;font-weight:800; }
-  .hero-layout { grid-template-columns:1fr; }.hero-panel { min-height:390px;padding:25px 22px;align-items:center; }
+  .hero-layout { grid-template-columns:1fr; }.hero-panel { min-height:430px;padding:25px 22px 58px;align-items:flex-start; }
  .hero-copy { max-width:80%; }.hero-copy h1 {font-size:36px}.hero-copy p {font-size:11px}
  .hero-visual { right:0;bottom:55px;height:48%;width:35%;opacity:.85; }
- .hero-stats {left:22px;width:67%;bottom:17px;gap:18px}
+  .hero-stats {left:0;width:82%;gap:18px;margin-top:22px}
  .hero-stat strong {font-size:14px}.hero-stat span {font-size:8px}
  .hero-aside { grid-template-columns:1fr 1fr; }.promo-card {min-height:145px;padding:13px}.promo-card h3{font-size:16px;max-width:120px}
  .trust-row { grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 25px; }
