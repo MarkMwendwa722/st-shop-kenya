@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Zentora Store"
+description = "A multi-page ecommerce storefront for Zentora Kenya, featuring product discovery, searchable and filterable catalogs, product details, persistent cart and wishlist, demo checkout, and customer support pages."
+version = "1.0.0"
+id = "artifacts/zentora-store"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18095
+
+[services.development]
+run = "pnpm --filter @workspace/zentora-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zentora-store", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/zentora-store/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18095"
+BASE_PATH = "/"
