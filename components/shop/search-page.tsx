@@ -1,7 +1,10 @@
-import { products } from '@/lib/data/products';
+'use client';
+
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { ProductGrid } from '@/components/products/product-grid';
 
 export function SearchPage({ q, category }: { q: string; category: string }) {
+  const products = useCatalog();
   const term = q || '';
   const matching = products.filter((product) => {
     const text =

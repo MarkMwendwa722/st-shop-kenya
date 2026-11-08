@@ -11,7 +11,7 @@ export default function Error({
     <main className="container not-found">
       <span className="category-label">ERROR</span>
       <h1 style={{ fontSize: 34 }}>Something went wrong</h1>
-      <p style={{ color: '#71808d', fontSize: 12 }}>
+      <p>
         This part of the app hit an error. The rest of the app is still running.
       </p>
       {process.env.NODE_ENV !== 'production' && (

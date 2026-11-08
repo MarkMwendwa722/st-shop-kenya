@@ -30,6 +30,13 @@ export function ProductArtwork({
   product: Product;
   className?: string;
 }) {
+  if (product.image) {
+    return (
+      <div className={`artwork has-photo ${className}`}>
+        <img src={product.image} alt="" />
+      </div>
+    );
+  }
   const Icon = visualIcon[product.visual];
   return (
     <div className={`artwork ${className}`} aria-label={`${product.category} illustration`}>

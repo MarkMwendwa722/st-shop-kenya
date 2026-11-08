@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingCart, X } from 'lucide-react';
-import { products, type Product } from '@/lib/data/products';
+import { type Product } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { money } from '@/lib/utils';
 import { useShop, type CartRow } from '@/components/layout/shop-provider';
 import { ProductArtwork } from '@/components/products/product-artwork';
 
 export function CartPage() {
   const shop = useShop();
+  const products = useCatalog();
   if (!shop.hydrated) return <main className="container page-main" />;
   const rows = shop.cart
     .map((row) => ({ row, product: products.find((p) => p.id === row.productId) }))
@@ -76,7 +78,7 @@ export function CartPage() {
                 <strong>{money(product.price * row.quantity)}</strong>
                 <button
                   className="icon-button"
-                  style={{ display: 'flex', gap: 4, color: '#b6525c', fontSize: 10 }}
+                  style={{ display: 'flex', gap: 4, fontSize: 13 }}
                   onClick={() => shop.remove(product.id)}
                   data-testid={`button-remove-${product.id}`}
                 >
@@ -113,7 +115,7 @@ export function CartSummary({ checkoutLink = true }: { checkoutLink?: boolean })
         <span>Total</span>
         <strong>{money(shop.total)}</strong>
       </div>
-      <p style={{ fontSize: 9, color: '#8795a1', lineHeight: 1.6 }}>
+      <p>
         Final delivery details are confirmed before order placement. This demo does not process
         payments.
       </p>

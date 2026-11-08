@@ -1,11 +1,12 @@
 'use client';
 
-import { products } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { useShop } from '@/components/layout/shop-provider';
 import { ProductGrid } from '@/components/products/product-grid';
 
 export function WishlistPage() {
   const shop = useShop();
+  const products = useCatalog();
   if (!shop.hydrated) return <main className="container page-main" />;
   const saved = products.filter((product) => shop.wishlist.includes(product.id));
   return (

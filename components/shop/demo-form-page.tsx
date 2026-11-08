@@ -11,16 +11,13 @@ export function DemoFormPage({ register = false }: { register?: boolean }) {
     <main className="container page-main">
       <div className="auth-wrap">
         <div className="form-card">
-          <span
-            className="eyebrow"
-            style={{ background: '#edf5f9', color: '#1b638c', border: 'none' }}
-          >
+          <span className="eyebrow">
             <ShieldCheck size={13} /> DEMO ACCOUNT
           </span>
           <h1 style={{ fontSize: 25, marginBottom: 4 }}>
             {register ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p style={{ fontSize: 11, color: '#788794', marginTop: 0 }}>
+          <p style={{ color: '#6f6f6f', marginTop: 0 }}>
             This form is a frontend demo — no account is created or authenticated.
           </p>
           {submitted ? (

@@ -92,10 +92,7 @@ export function InfoPage({ kind }: { kind: InfoKind }) {
   return (
     <main className="container page-main">
       <article className="info-page">
-        <span
-          className="eyebrow"
-          style={{ background: '#edf5f9', color: '#1b638c', border: 'none' }}
-        >
+        <span className="eyebrow">
           {info.tag}
         </span>
         <h1>{info.title}</h1>

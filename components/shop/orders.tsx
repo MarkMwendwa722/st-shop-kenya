@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CircleHelp, PackageCheck } from 'lucide-react';
-import { products } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { money } from '@/lib/utils';
 import { useShop } from '@/components/layout/shop-provider';
 import { ProductArtwork } from '@/components/products/product-artwork';
@@ -16,7 +16,7 @@ export function OrdersPage() {
       <div className="section-heading">
         <div>
           <h1 style={{ fontSize: 27, margin: 0 }}>Order history</h1>
-          <p>Demo orders placed in this browser appear here.</p>
+          <p>Orders you place in this browser are listed here and recorded for the shop.</p>
         </div>
       </div>
       <div className="account-layout">
@@ -63,6 +63,7 @@ export function OrdersPage() {
 
 export function OrderDetailPage({ id }: { id: string }) {
   const shop = useShop();
+  const products = useCatalog();
   if (!shop.hydrated) return <main className="container page-main" />;
   const order = shop.orders.find((item) => item.id === id);
   if (!order)
@@ -123,7 +124,7 @@ export function OrderDetailPage({ id }: { id: string }) {
             <span>Demo total</span>
             <strong>{money(order.total)}</strong>
           </div>
-          <p style={{ fontSize: 10, color: '#778694' }}>
+          <p style={{ color: '#6f6f6f', fontSize: 13 }}>
             No payment was collected. ST SHOP would confirm your order with you directly.
           </p>
         </div>

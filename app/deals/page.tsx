@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { products } from '@/lib/data/products';
 import { CatalogPage } from '@/components/catalog/catalog-page';
 import type { SearchParamsInput } from '@/lib/utils';
 
@@ -17,7 +16,7 @@ export default async function DealsPage({
     <CatalogPage
       title="Deals & clearance"
       description="Useful finds at a little friendlier price."
-      productsSubset={products.filter((p) => !!p.isDeal)}
+      preset="deals"
       searchParams={await searchParams}
     />
   );

@@ -51,14 +51,14 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="card-actions">
         <button
-          className="btn btn-green"
+          className="btn btn-primary"
           onClick={() => shop.add(product.id)}
           data-testid={`button-add-cart-${product.id}`}
         >
-          <ShoppingCart size={13} /> Add to cart
+          <ShoppingCart size={13} /> Add
         </button>
         <a
-          className="btn btn-soft"
+          className="text-link"
           href={productWa(product)}
           target="_blank"
           rel="noreferrer"

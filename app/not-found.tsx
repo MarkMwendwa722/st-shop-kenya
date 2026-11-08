@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="container not-found">
       <span className="category-label">404 · PAGE NOT FOUND</span>
       <h1>That page went exploring.</h1>
-      <p style={{ color: '#71808d', fontSize: 12 }}>
+      <p>
         The page may have moved, or the address may be incorrect.
       </p>
       <Link className="btn btn-blue" href="/">

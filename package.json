@@ -5,10 +5,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "preinstall": "node ./scripts/preinstall.mjs",
     "dev": "next dev",
+    "dev:api": "pnpm --filter @st-shop/api dev",
+    "dev:admin": "pnpm --filter @st-shop/admin dev",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "next build",
+    "build:all": "next build && pnpm --filter @st-shop/admin build",
     "start": "next start",
+    "start:all": "node scripts/start-all.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Heart, MessageCircle, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
-import { products, type Product } from '@/lib/data/products';
+import { Heart, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { type Product } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { money, productWa } from '@/lib/utils';
 import { useShop } from '@/components/layout/shop-provider';
 import { ProductArtwork } from '@/components/products/product-artwork';
@@ -12,6 +13,7 @@ import { ProductGrid } from '@/components/products/product-grid';
 export function ProductDetailPage({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const shop = useShop();
+  const products = useCatalog();
   const related = products
     .filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id)
     .slice(0, 4);
@@ -28,14 +30,7 @@ export function ProductDetailPage({ product }: { product: Product }) {
         <div className="detail-copy">
           <span className="category-label">{product.category}</span>
           <div className="product-meta" style={{ marginTop: 12 }}>
-            {product.brand} ·{' '}
-            <Star
-              size={12}
-              fill="#eeb149"
-              color="#eeb149"
-              style={{ display: 'inline', verticalAlign: 'middle' }}
-            />{' '}
-            4.8 customer rating
+            {product.brand}
           </div>
           <h1>{product.name}</h1>
           <p>{product.shortDescription}</p>
@@ -44,34 +39,34 @@ export function ProductDetailPage({ product }: { product: Product }) {
             {product.compareAtPrice && <del>{money(product.compareAtPrice)}</del>}
           </div>
           <div className="stock">{product.stockQuantity} available in Nairobi</div>
-          <div className="qty-control">
-            <button aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}>
-              <Minus size={14} />
+          <div className="detail-actions">
+            <div className="qty-control">
+              <button aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}>
+                <Minus size={14} />
+              </button>
+              <span data-testid="text-product-quantity">{quantity}</span>
+              <button aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>
+                <Plus size={14} />
+              </button>
+            </div>
+            <button
+              className="btn btn-primary"
+              onClick={() => shop.add(product.id, quantity)}
+              data-testid="button-detail-add-cart"
+            >
+              <ShoppingCart size={15} /> Add to cart
             </button>
-            <span data-testid="text-product-quantity">{quantity}</span>
-            <button aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>
-              <Plus size={14} />
+            <button
+              className="btn btn-light"
+              onClick={() => shop.toggleWish(product.id)}
+              data-testid="button-detail-wishlist"
+            >
+              <Heart size={15} fill={wished ? 'currentColor' : 'none'} />
+              {wished ? 'Saved' : 'Save'}
             </button>
           </div>
-          <button
-            className="btn btn-blue"
-            onClick={() => shop.add(product.id, quantity)}
-            data-testid="button-detail-add-cart"
-          >
-            <ShoppingCart size={15} /> Add to cart
-          </button>
-          <button
-            className="icon-button"
-            style={{ display: 'inline-flex', marginLeft: 12, gap: 6 }}
-            onClick={() => shop.toggleWish(product.id)}
-            data-testid="button-detail-wishlist"
-          >
-            <Heart size={17} fill={wished ? 'currentColor' : 'none'} />
-            {wished ? 'Saved' : 'Save'}
-          </button>
           <a
-            className="btn btn-green"
-            style={{ display: 'flex', width: 'max-content', marginTop: 10 }}
+            className="text-link detail-wa"
             href={productWa(product, quantity)}
             target="_blank"
             rel="noreferrer"

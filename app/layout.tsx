@@ -1,15 +1,23 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Instrument_Sans } from 'next/font/google';
 import './globals.css';
+import { CatalogProvider } from '@/components/layout/catalog-provider';
 import { ShopProvider } from '@/components/layout/shop-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { FloatingContact } from '@/components/layout/floating-contact';
 
-const jakarta = Plus_Jakarta_Sans({
+const sans = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  weight: ['400', '500', '600'],
+  variable: '--font-sans-face',
+  display: 'swap',
+});
+
+const display = Fraunces({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-display-face',
   display: 'swap',
 });
 
@@ -23,7 +31,7 @@ export const metadata: Metadata = {
   },
   description,
   robots: { index: true, follow: true },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.png' },
   openGraph: {
     title: 'ST SHOP',
     description,
@@ -46,16 +54,18 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={`${sans.variable} ${display.variable}`}>
       <body>
-        <ShopProvider>
-          <div className="site-shell">
-            <Header />
-            {children}
-            <Footer />
-            <FloatingContact />
-          </div>
-        </ShopProvider>
+        <CatalogProvider>
+          <ShopProvider>
+            <div className="site-shell">
+              <Header />
+              {children}
+              <Footer />
+              <FloatingContact />
+            </div>
+          </ShopProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

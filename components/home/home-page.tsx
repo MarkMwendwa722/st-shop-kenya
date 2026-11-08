@@ -1,12 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
-import { products } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { ProductGrid } from '@/components/products/product-grid';
 import { Hero } from './hero';
 import { CategoryShowcase, TrustBanner, TrustPillars } from './home-sections';
 
 export function HomePage() {
-  const featured = products.filter((p) => p.isFeatured).slice(0, 4);
+  const featured = useCatalog().filter((p) => p.isFeatured).slice(0, 4);
   return (
     <main className="container page-main home-main">
       <Hero />

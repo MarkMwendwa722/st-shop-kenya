@@ -56,3 +56,8 @@ Thumbs.db
 
 # Next.js
 next-env.d.ts
+
+# Local shop database and secrets
+apps/api/data/
+.env
+apps/api/.env

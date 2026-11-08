@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -18,7 +20,8 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import { categories, products } from '@/lib/data/products';
+import { categories } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 
 const pillars = [
   { icon: Truck, title: 'Delivery across Kenya', text: 'Trusted courier options to all 47 counties.' },
@@ -46,6 +49,7 @@ export function TrustPillars() {
 }
 
 export function CategoryShowcase() {
+  const products = useCatalog();
   const CategoryIcon: Record<string, typeof Bike> = {
     agriculture: Sprout,
     tools: Wrench,
@@ -103,7 +107,7 @@ export function TrustBanner() {
           pickup or delivery.
         </p>
         <Link className="btn btn-primary" href="/contact">
-          Plan a visit <ArrowRight size={14} />
+          Plan a visit
         </Link>
       </div>
       <div className="store-card">

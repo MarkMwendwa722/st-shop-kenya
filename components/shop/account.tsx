@@ -44,7 +44,7 @@ export function AccountPage() {
         <AccountNav />
         <section className="form-card">
           <h2 style={{ marginTop: 0, fontSize: 17 }}>Welcome to your account</h2>
-          <p style={{ fontSize: 11, color: '#71808d', lineHeight: 1.8 }}>
+          <p style={{ color: '#6f6f6f', lineHeight: 1.7 }}>
             Your cart, wishlist and demo order history are saved in this browser. No account sign-in
             is connected to a backend.
           </p>

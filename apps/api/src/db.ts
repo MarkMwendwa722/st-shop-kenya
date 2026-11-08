@@ -1,0 +1,386 @@
+import './env.ts';
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
+import { getServers, setServers } from 'node:dns';
+import { promisify } from 'node:util';
+import { MongoClient, type ClientSession, type Collection } from 'mongodb';
+import { products as seedProducts } from '../../../lib/data/products.ts';
+
+// Node reads DNS from the adapter. A loopback resolver (common with local DNS
+// proxies) refuses the SRV query that mongodb+srv needs, while the OS resolver
+// still answers it. Fall back to public resolvers in that case only.
+const dnsServers = getServers().map((server) => server.replace(/^\[|\]$/g, '').split('%')[0]);
+if (dnsServers.length > 0 && dnsServers.every((server) => server === '127.0.0.1' || server === '::1')) {
+  setServers(['1.1.1.1', '8.8.8.8']);
+}
+
+export type Visual =
+  | 'bike'
+  | 'appliance'
+  | 'agriculture'
+  | 'tablet'
+  | 'tools'
+  | 'furniture'
+  | 'home'
+  | 'auto'
+  | 'care';
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  categorySlug: string;
+  price: number;
+  compareAtPrice?: number;
+  description: string;
+  shortDescription: string;
+  stockQuantity: number;
+  badge?: string;
+  features: string[];
+  specifications: Record<string, string>;
+  keywords: string[];
+  isFeatured?: boolean;
+  isBestSeller?: boolean;
+  isNew?: boolean;
+  isDeal?: boolean;
+  visual: Visual;
+  image?: string;
+};
+
+export type OrderItem = {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+};
+
+export type Order = {
+  id: string;
+  customer: string;
+  phone: string;
+  email: string;
+  delivery: string;
+  county: string;
+  town: string;
+  address: string;
+  payment: string;
+  items: OrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  status: string;
+  createdAt: string;
+};
+
+type ProductDoc = Product & { _id: string };
+type OrderDoc = Order & { _id: string };
+
+const visuals = new Set<Visual>([
+  'bike',
+  'appliance',
+  'agriculture',
+  'tablet',
+  'tools',
+  'furniture',
+  'home',
+  'auto',
+  'care',
+]);
+
+export const ORDER_STATUSES = [
+  'Order placed',
+  'Confirmed',
+  'Dispatched',
+  'Delivered',
+  'Cancelled',
+] as const;
+
+const uri = process.env.MONGODB_URI;
+if (!uri) throw new Error('MONGODB_URI is missing. Add it to apps/api/.env.');
+
+const scrypt = promisify(scryptCallback);
+
+type AdminDoc = {
+  _id: string;
+  username: string;
+  email: string;
+  passwordHash: string;
+  passwordSalt: string;
+};
+
+const client = new MongoClient(uri);
+const database = client.db();
+const products: Collection<ProductDoc> = database.collection('products');
+const orders: Collection<OrderDoc> = database.collection('orders');
+const admins: Collection<AdminDoc> = database.collection('admins');
+
+function fromProduct(doc: ProductDoc | null): Product | null {
+  if (!doc) return null;
+  const { _id, ...product } = doc;
+  return { ...product, id: product.id || _id };
+}
+
+function fromOrder(doc: OrderDoc | null): Order | null {
+  if (!doc) return null;
+  const { _id, ...order } = doc;
+  return { ...order, id: order.id || _id };
+}
+
+async function hashPassword(password: string, salt = randomBytes(16).toString('hex')) {
+  const derived = (await scrypt(password, salt, 32)) as Buffer;
+  return { passwordHash: derived.toString('hex'), passwordSalt: salt };
+}
+
+export async function connect() {
+  await client.connect();
+  await products.createIndex({ slug: 1 }, { unique: true });
+  await orders.createIndex({ createdAt: -1 });
+  await admins.createIndex({ username: 1 }, { unique: true });
+  await admins.createIndex({ email: 1 }, { unique: true });
+  const ids = seedProducts.map((product) => product.id);
+  await products.deleteMany({ _id: { $nin: ids } });
+  if (seedProducts.length > 0) {
+    await products.bulkWrite(
+      seedProducts.map((product) => ({
+        replaceOne: {
+          filter: { _id: product.id },
+          replacement: { ...product, _id: product.id },
+          upsert: true,
+        },
+      })),
+    );
+  }
+  if ((await admins.countDocuments()) === 0) {
+    const username = (process.env.ADMIN_USERNAME ?? 'admin').toLowerCase();
+    const email = (process.env.ADMIN_EMAIL ?? 'admin@stshop.ke').toLowerCase();
+    const password = process.env.ADMIN_PASSWORD ?? 'admin123';
+    await admins.insertOne({ _id: username, username, email, ...(await hashPassword(password)) });
+  }
+}
+
+export async function verifyAdmin(identity: string, password: string) {
+  const key = identity.trim().toLowerCase();
+  if (!key || !password) return null;
+  const admin = await admins.findOne({ $or: [{ username: key }, { email: key }] });
+  if (!admin) return null;
+  const { passwordHash } = await hashPassword(password, admin.passwordSalt);
+  const left = Buffer.from(passwordHash, 'hex');
+  const right = Buffer.from(admin.passwordHash, 'hex');
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
+  return { username: admin.username, email: admin.email };
+}
+
+export async function collectionNames() {
+  const names = (await database.listCollections({}, { nameOnly: true }).toArray()).map((item) => item.name);
+  return names.filter((name) => name === 'admins' || name === 'products' || name === 'orders').sort();
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+}
+
+function text(value: unknown, label: string) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`${label} is required`);
+  }
+  return value.trim();
+}
+
+function money(value: unknown, label: string) {
+  const amount = Number(value);
+  if (!Number.isInteger(amount) || amount < 0) {
+    throw new Error(`${label} must be a whole number of shillings`);
+  }
+  return amount;
+}
+
+function stringList(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    .map((item) => item.trim());
+}
+
+function specMap(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const specs: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === 'string' && key.trim()) specs[key.trim()] = entry.trim();
+  }
+  return specs;
+}
+
+export type ProductInput = Partial<Product> & { compareAtPrice?: number | null };
+
+export function normalizeProduct(input: ProductInput, current?: Product): Product {
+  const name = text(input.name ?? current?.name, 'Name');
+  const visual = (input.visual ?? current?.visual) as Visual;
+  if (!visuals.has(visual)) throw new Error('Choose a valid product artwork');
+  const requestedSlug = typeof input.slug === 'string' && input.slug.trim() ? slugify(input.slug) : '';
+  const slug = requestedSlug || current?.slug || slugify(name);
+  if (!slug) throw new Error('Slug is required');
+  const compare = input.compareAtPrice === null ? undefined : (input.compareAtPrice ?? current?.compareAtPrice);
+  const badgeValue = input.badge === undefined ? current?.badge : input.badge;
+  return {
+    id: current?.id ?? (typeof input.id === 'string' && input.id.trim() ? input.id.trim() : `p${Date.now().toString(36)}`),
+    slug,
+    name,
+    brand: text(input.brand ?? current?.brand, 'Brand'),
+    category: text(input.category ?? current?.category, 'Category'),
+    categorySlug: slugify(text(input.categorySlug ?? current?.categorySlug, 'Category slug')),
+    price: money(input.price ?? current?.price, 'Price'),
+    ...(compare == null || compare === 0 ? {} : { compareAtPrice: money(compare, 'Compare-at price') }),
+    description: text(input.description ?? current?.description, 'Description'),
+    shortDescription: text(input.shortDescription ?? current?.shortDescription, 'Short description'),
+    stockQuantity: money(input.stockQuantity ?? current?.stockQuantity, 'Stock'),
+    ...(badgeValue && String(badgeValue).trim() ? { badge: String(badgeValue).trim() } : {}),
+    features: input.features ? stringList(input.features) : (current?.features ?? []),
+    specifications: input.specifications ? specMap(input.specifications) : (current?.specifications ?? {}),
+    keywords: input.keywords ? stringList(input.keywords) : (current?.keywords ?? []),
+    isFeatured: Boolean(input.isFeatured ?? current?.isFeatured),
+    isBestSeller: Boolean(input.isBestSeller ?? current?.isBestSeller),
+    isNew: Boolean(input.isNew ?? current?.isNew),
+    isDeal: Boolean(input.isDeal ?? current?.isDeal),
+    visual,
+    ...((input.image ?? current?.image) ? { image: String(input.image ?? current?.image) } : {}),
+  };
+}
+
+async function writeProduct(product: Product) {
+  const taken = await products.findOne({ slug: product.slug, _id: { $ne: product.id } });
+  if (taken) throw new Error('Another product already uses that slug');
+  await products.replaceOne({ _id: product.id }, { ...product, _id: product.id }, { upsert: true });
+}
+
+export async function listProducts() {
+  const docs = await products.find().sort({ name: 1 }).collation({ locale: 'en', strength: 2 }).toArray();
+  return docs.map((doc) => fromProduct(doc)!);
+}
+
+export async function findProduct(key: string) {
+  const doc = await products.findOne({ $or: [{ _id: key }, { id: key }, { slug: key }] });
+  return fromProduct(doc);
+}
+
+export async function saveProduct(input: ProductInput, id?: string) {
+  const current = id ? await findProduct(id) : null;
+  if (id && (!current || current.id !== id)) return null;
+  const product = normalizeProduct(id ? { ...input, id } : input, current ?? undefined);
+  await writeProduct(product);
+  return findProduct(product.id);
+}
+
+export async function removeProduct(id: string) {
+  const result = await products.deleteOne({ _id: id });
+  return result.deletedCount > 0;
+}
+
+export async function listOrders() {
+  const docs = await orders.find().sort({ createdAt: -1 }).toArray();
+  return docs.map((doc) => fromOrder(doc)!);
+}
+
+export async function findOrder(id: string) {
+  return fromOrder(await orders.findOne({ _id: id }));
+}
+
+type CheckoutInput = {
+  customer?: unknown;
+  phone?: unknown;
+  email?: unknown;
+  delivery?: unknown;
+  county?: unknown;
+  town?: unknown;
+  address?: unknown;
+  payment?: unknown;
+  items?: unknown;
+};
+
+export async function placeOrder(input: CheckoutInput) {
+  const customer = text(input.customer, 'Name');
+  const phone = text(input.phone, 'Phone');
+  const email = typeof input.email === 'string' ? input.email.trim() : '';
+  const delivery = text(input.delivery, 'Delivery method');
+  const county = typeof input.county === 'string' ? input.county.trim() : '';
+  const town = typeof input.town === 'string' ? input.town.trim() : '';
+  const address = typeof input.address === 'string' ? input.address.trim() : '';
+  const payment = text(input.payment, 'Payment preference');
+  if (!Array.isArray(input.items) || input.items.length === 0) {
+    throw new Error('Add at least one product');
+  }
+
+  const quantities = new Map<string, number>();
+  for (const item of input.items) {
+    if (!item || typeof item !== 'object') throw new Error('Each item needs a product');
+    const productId = text((item as { productId?: unknown }).productId, 'Product');
+    const quantity = Number((item as { quantity?: unknown }).quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      throw new Error('Quantity must be between 1 and 99');
+    }
+    quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);
+  }
+
+  const priced: OrderItem[] = [];
+  for (const [productId, quantity] of quantities) {
+    const product = await findProduct(productId);
+    if (!product || product.id !== productId) throw new Error('A product in this order is no longer available');
+    if (product.stockQuantity < quantity) throw new Error(`${product.name} does not have enough stock`);
+    priced.push({ productId, name: product.name, quantity, price: product.price });
+  }
+
+  const subtotal = priced.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const deliveryFee = subtotal === 0 || subtotal >= 25000 ? 0 : 350;
+  const order: Order = {
+    id: `ZT-${Math.floor(23000 + Math.random() * 70000)}`,
+    customer,
+    phone,
+    email,
+    delivery,
+    county,
+    town,
+    address,
+    payment,
+    items: priced,
+    subtotal,
+    deliveryFee,
+    total: subtotal + deliveryFee,
+    status: 'Order placed',
+    createdAt: new Date().toISOString(),
+  };
+
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+      await reserveStock(priced, session);
+      await orders.insertOne({ ...order, _id: order.id }, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
+  return order;
+}
+
+async function reserveStock(items: OrderItem[], session: ClientSession) {
+  for (const item of items) {
+    const updated = await products.findOneAndUpdate(
+      { _id: item.productId, stockQuantity: { $gte: item.quantity } },
+      { $inc: { stockQuantity: -item.quantity } },
+      { session },
+    );
+    if (!updated) throw new Error(`Not enough stock for ${item.name}`);
+  }
+}
+
+export async function updateOrderStatus(id: string, status: string) {
+  if (!ORDER_STATUSES.includes(status as (typeof ORDER_STATUSES)[number])) {
+    throw new Error('Choose a valid order status');
+  }
+  const result = await orders.updateOne({ _id: id }, { $set: { status } });
+  if (result.matchedCount !== 1) return null;
+  return findOrder(id);
+}

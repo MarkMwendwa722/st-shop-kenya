@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -11,7 +11,6 @@ import {
   Menu,
   MessageCircle,
   Search,
-  ShoppingBag,
   ShoppingCart,
   Tag,
   UserRound,
@@ -44,6 +43,11 @@ function TopBar() {
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
+  const current = (href: string) => {
+    const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+    return active ? 'nav-current' : undefined;
+  };
   const [query, setQuery] = useState('');
   const [searchCategory, setSearchCategory] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -71,15 +75,7 @@ export function Header() {
             <Menu size={18} />
           </button>
           <Link className="brand" href="/" data-testid="link-home-logo">
-            <span className="brand-mark">
-              <ShoppingBag size={22} />
-            </span>
-            <span>
-              <span className="brand-name">
-                ST SHOP<span style={{ color: '#23b770' }}>.</span>
-              </span>
-              <span className="brand-sub">Everyday essentials · KE</span>
-            </span>
+            <img src="/logo.png" alt="ST SHOP KE" className="brand-logo" width={1014} height={384} />
           </Link>
           <div className="search-wrap">
             <form className="search-form" onSubmit={search} data-testid="form-header-search">
@@ -125,13 +121,13 @@ export function Header() {
           </div>
           <div className="header-actions">
             <a
-              className="header-action"
+              className="header-action wa-action"
               href={waLink('Hello ST SHOP, I have a question about your products.')}
               target="_blank"
               rel="noreferrer"
               data-testid="link-whatsapp-sales"
             >
-              <span className="action-icon" style={{ color: '#138b55', background: '#e7f8ef' }}>
+              <span className="action-icon">
                 <MessageCircle size={17} />
               </span>
               <span className="action-caption">Chat with sales</span>
@@ -150,7 +146,7 @@ export function Header() {
                 </span>
               </span>
               <span className="cart-total-label">
-                <small style={{ display: 'block', fontSize: 8, color: '#bdcad4' }}>CART TOTAL</small>
+                <small>Cart</small>
                 {money(subtotal)}
               </span>
             </Link>
@@ -164,18 +160,36 @@ export function Header() {
               aria-expanded={menuOpen}
               data-testid="button-all-categories"
             >
-              <Menu size={14} /> All categories <ChevronDown size={12} />
+              <Menu size={14} /> Categories <ChevronDown size={12} />
             </button>
-            <Link href="/">Home</Link>
-            <Link href="/products">Shop all</Link>
-            <Link href="/category/agriculture">Agriculture</Link>
-            <Link href="/category/air-compressors">Tools</Link>
-            <Link href="/category/android-tablets">Android tablets</Link>
-            <Link href="/category/automotive">Automotive</Link>
-            <Link href="/category/bicycles-sports">Bicycles</Link>
-            <Link href="/category/study-office">Office & furniture</Link>
-            <Link className="deals-nav" href="/deals">
-              <Tag size={12} /> Deals & offers
+            <div className="nav-links">
+              <Link className={current('/')} href="/">
+                Home
+              </Link>
+              <Link className={current('/products')} href="/products">
+                Shop
+              </Link>
+              <Link className={current('/category/agriculture')} href="/category/agriculture">
+                Agriculture
+              </Link>
+              <Link className={current('/category/air-compressors')} href="/category/air-compressors">
+                Tools
+              </Link>
+              <Link className={current('/category/android-tablets')} href="/category/android-tablets">
+                Tablets
+              </Link>
+              <Link className={current('/category/automotive')} href="/category/automotive">
+                Automotive
+              </Link>
+              <Link className={current('/category/bicycles')} href="/category/bicycles">
+                Bikes
+              </Link>
+              <Link className={current('/category/home-and-living')} href="/category/home-and-living">
+                Home
+              </Link>
+            </div>
+            <Link className={`deals-nav ${current('/deals') ?? ''}`} href="/deals">
+              <Tag size={12} /> Deals
             </Link>
           </div>
           {menuOpen && (

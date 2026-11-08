@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { products } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 
 const CART_KEY = 'st-shop-cart-v1';
 const WISH_KEY = 'st-shop-wishlist-v1';
@@ -61,6 +61,7 @@ const writeStorage = (key: string, value: unknown) => {
 };
 
 export function ShopProvider({ children }: { children: ReactNode }) {
+  const catalog = useCatalog();
   const [cart, setCart] = useState<CartRow[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -110,7 +111,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const count = cart.reduce((sum, row) => sum + row.quantity, 0);
   const subtotal = cart.reduce(
     (sum, row) =>
-      sum + (products.find((p) => p.id === row.productId)?.price || 0) * row.quantity,
+      sum + (catalog.find((p) => p.id === row.productId)?.price || 0) * row.quantity,
     0,
   );
   const delivery = subtotal === 0 || subtotal >= 25000 ? 0 : 350;

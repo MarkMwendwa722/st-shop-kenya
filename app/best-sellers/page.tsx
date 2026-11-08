@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { products } from '@/lib/data/products';
 import { CatalogPage } from '@/components/catalog/catalog-page';
 import type { SearchParamsInput } from '@/lib/utils';
 
@@ -17,7 +16,7 @@ export default async function BestSellersPage({
     <CatalogPage
       title="Customer favourites"
       description="Reliable picks that shoppers come back for."
-      productsSubset={products.filter((p) => !!p.isBestSeller)}
+      preset="bestsellers"
       searchParams={await searchParams}
     />
   );

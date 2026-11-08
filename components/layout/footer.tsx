@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -8,17 +7,7 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link className="brand" href="/">
-              <span className="brand-mark">
-                <ShoppingBag size={21} />
-              </span>
-              <span>
-                <span className="brand-name" style={{ color: 'white' }}>
-                  ST SHOP.
-                </span>
-                <span className="brand-sub" style={{ color: '#aebdc9' }}>
-                  Everyday essentials · KE
-                </span>
-              </span>
+              <img src="/logo.png" alt="ST SHOP KE" className="brand-logo" width={1014} height={384} />
             </Link>
             <p>
               Practical finds for real life. Shop appliances, agriculture equipment, bikes, tablets

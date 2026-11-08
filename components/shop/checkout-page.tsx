@@ -4,27 +4,70 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ShoppingBag } from 'lucide-react';
 import { useShop, type Order } from '@/components/layout/shop-provider';
+import { API_URL } from '@/lib/catalog';
 import { Field } from './field';
 import { CartSummary } from './cart-page';
+
+type PlacedOrder = {
+  id: string;
+  customer: string;
+  phone: string;
+  total: number;
+  status: string;
+  createdAt: string;
+  items: { productId: string; quantity: number }[];
+};
 
 export function CheckoutPage() {
   const shop = useShop();
   const [confirmed, setConfirmed] = useState<Order | null>(null);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const newOrder: Order = {
-      id: `ZT-${Math.floor(23000 + Math.random() * 70000)}`,
-      customer: String(form.get('name')),
-      phone: String(form.get('phone')),
-      total: shop.total,
-      date: new Date().toLocaleDateString('en-KE'),
-      status: 'Order placed',
-      items: [...shop.cart],
-    };
-    shop.addOrder(newOrder);
-    setConfirmed(newOrder);
-    shop.clear();
+    setError('');
+    setPending(true);
+    try {
+      const res = await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer: form.get('name'),
+          phone: form.get('phone'),
+          email: form.get('email'),
+          delivery: form.get('delivery'),
+          county: form.get('county'),
+          town: form.get('town'),
+          address: form.get('address'),
+          payment: form.get('payment'),
+          items: shop.cart,
+        }),
+      });
+      const saved = (await res.json()) as PlacedOrder & { error?: string };
+      if (!res.ok) throw new Error(saved.error || 'The order could not be recorded');
+      const newOrder: Order = {
+        id: saved.id,
+        customer: saved.customer,
+        phone: saved.phone,
+        total: saved.total,
+        date: new Date(saved.createdAt).toLocaleDateString('en-KE'),
+        status: saved.status,
+        items: saved.items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      };
+      shop.addOrder(newOrder);
+      setConfirmed(newOrder);
+      shop.clear();
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : 'The order could not be recorded';
+      setError(
+        message === 'Failed to fetch'
+          ? 'The shop service is not running. Start it with pnpm dev:api and try again.'
+          : message,
+      );
+    } finally {
+      setPending(false);
+    }
   };
   if (confirmed)
     return (
@@ -32,10 +75,11 @@ export function CheckoutPage() {
         <div className="info-page">
           <div className="confirm-box">
             <CheckCircle2 size={25} />
-            <h1 style={{ fontSize: 25, marginTop: 12 }}>Your demo order is noted.</h1>
+            <h1 style={{ fontSize: 25, marginTop: 12 }}>Your order is recorded.</h1>
             <p>
-              Order reference <strong>{confirmed.id}</strong>. No payment has been taken. ST SHOP
-              would contact you on {confirmed.phone} to confirm availability and delivery.
+              Order reference <strong>{confirmed.id}</strong>. Payment is arranged with you after
+              this — nothing has been charged. ST SHOP will contact you on {confirmed.phone} to
+              confirm availability and delivery.
             </p>
             <Link className="btn btn-blue" href={`/account/orders/${confirmed.id}`}>
               View order details <ArrowRight size={14} />
@@ -119,11 +163,12 @@ export function CheckoutPage() {
                   <input type="radio" name="payment" value="mpesa" /> M-Pesa on confirmation
                 </label>
               </div>
-              <small style={{ color: '#7a8996' }}>No payment is collected by this demo checkout.</small>
+              <small>Payment is arranged after the order is recorded. This checkout does not charge a card.</small>
             </div>
           </div>
-          <button className="btn btn-blue" style={{ marginTop: 18 }} type="submit" data-testid="button-place-demo-order">
-            Place demo order <ArrowRight size={14} />
+          {error ? <p style={{ color: '#9f1239', margin: '14px 0 0' }}>{error}</p> : null}
+          <button className="btn btn-blue" style={{ marginTop: 18 }} type="submit" disabled={pending} data-testid="button-place-demo-order">
+            {pending ? 'Recording order…' : 'Place order'} <ArrowRight size={14} />
           </button>
         </section>
         <CartSummary checkoutLink={false} />

@@ -9,10 +9,7 @@ export function TrackOrderPage() {
   return (
     <main className="container page-main">
       <div className="info-page">
-        <span
-          className="eyebrow"
-          style={{ background: '#edf5f9', color: '#1b638c', border: 'none' }}
-        >
+        <span className="eyebrow">
           <Truck size={13} /> ORDER SUPPORT
         </span>
         <h1>Track your order</h1>

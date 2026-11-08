@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { products } from '@/lib/data/products';
 import { CatalogPage } from '@/components/catalog/catalog-page';
 import type { SearchParamsInput } from '@/lib/utils';
 
@@ -17,7 +16,7 @@ export default async function NewArrivalsPage({
     <CatalogPage
       title="Just arrived"
       description="Freshly stocked products from the ST SHOP team."
-      productsSubset={products.filter((p) => !!p.isNew)}
+      preset="new"
       searchParams={await searchParams}
     />
   );

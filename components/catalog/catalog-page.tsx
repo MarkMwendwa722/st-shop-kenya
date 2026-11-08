@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, SlidersHorizontal, Truck, X } from 'lucide-react';
-import { categories, products, type Product } from '@/lib/data/products';
+import { categories, type Product } from '@/lib/data/products';
+import { useCatalog } from '@/components/layout/catalog-provider';
 import { toURLSearchParams, type SearchParamsInput } from '@/lib/utils';
 import { ProductGrid } from '@/components/products/product-grid';
 
@@ -25,6 +26,8 @@ function ProductFilters({
     setMinDraft(params.get('min') || '');
     setMaxDraft(params.get('max') || '');
   }, [paramsString]);
+  const catalog = useCatalog();
+  const brands = [...new Set(catalog.map((product) => product.brand))].sort((a, b) => a.localeCompare(b));
   const chosenBrands = params.getAll('brand');
   const chosenCategory = params.get('category') || category || '';
   const toggleBrand = (brand: string, checked: boolean) => {
@@ -68,7 +71,7 @@ function ProductFilters({
       </div>
       <div className="filter-group">
         <h4>Brand</h4>
-        {['Zoom Bikes', 'Modio', 'Nunix Appliances', 'Bosch / Beijing', 'ST SHOP Home', 'Beijing'].map(
+        {brands.map(
           (brand) => (
             <label className="filter-option" key={brand}>
               <input
@@ -120,14 +123,17 @@ export function CatalogPage({
   description = 'Useful everyday products, stocked locally and ready to go.',
   initialCategory,
   productsSubset,
+  preset,
   searchParams,
 }: {
   title?: string;
   description?: string;
   initialCategory?: string;
   productsSubset?: Product[];
+  preset?: 'deals' | 'new' | 'bestsellers';
   searchParams: SearchParamsInput;
 }) {
+  const catalog = useCatalog();
   const pathname = usePathname();
   const router = useRouter();
   const params = useMemo(() => toURLSearchParams(searchParams), [searchParams]);
@@ -160,8 +166,14 @@ export function CatalogPage({
   };
   const reset = () => router.push(pathname);
   const paramsString = params.toString();
+  const source = useMemo(() => {
+    if (preset === 'deals') return catalog.filter((product) => product.isDeal);
+    if (preset === 'new') return catalog.filter((product) => product.isNew);
+    if (preset === 'bestsellers') return catalog.filter((product) => product.isBestSeller);
+    return productsSubset ?? catalog;
+  }, [catalog, preset, productsSubset]);
   const filtered = useMemo(() => {
-    let result = [...(productsSubset || products)];
+    let result = [...source];
     if (category) result = result.filter((p) => p.categorySlug === category);
     for (const brand of params.getAll('brand'))
       result = result.filter((p) => p.brand === brand);
@@ -174,8 +186,8 @@ export function CatalogPage({
       result.sort((a, b) => Number(!!b.isBestSeller) - Number(!!a.isBestSeller));
     else if (sort === 'newest') result.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
     return result;
-  }, [productsSubset, category, paramsString]);
-  const perPage = 8;
+  }, [source, category, paramsString]);
+  const perPage = 32;
   const pageCount = Math.max(1, Math.ceil(filtered.length / perPage));
   const page = Math.min(Math.max(Number(params.get('page') || 1), 1), pageCount);
   const visible = filtered.slice((page - 1) * perPage, page * perPage);
