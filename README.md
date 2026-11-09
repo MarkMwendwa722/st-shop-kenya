@@ -51,7 +51,7 @@ Set `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` before that first laun
 | `pnpm start:all`   | Storefront, API and admin in production      |
 | `pnpm typecheck`   | Typecheck the storefront                     |
 
-## Deploy
+## Deploy.
 
 Build once, then run all three on the server:
 
