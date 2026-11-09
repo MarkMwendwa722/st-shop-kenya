@@ -16,7 +16,7 @@ export function FloatingContact() {
       </a>
       <a
         className="float-btn float-phone"
-        href="tel:+254795974591"
+        href="tel:+254790859923"
         aria-label="Call ST SHOP"
         data-testid="link-floating-phone"
       >

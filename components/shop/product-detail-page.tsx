@@ -83,7 +83,8 @@ export function ProductDetailPage({ product }: { product: Product }) {
             </ul>
             <h3>Delivery & pickup</h3>
             <p>
-              Pickup from Accra Towers, Nairobi CBD, or choose a courier delivery option at checkout.
+              Pickup from New Al Noor Exhibition, Nairobi CBD, or choose a courier delivery option
+              at checkout.
               Our team can confirm availability and delivery timing on WhatsApp.
             </p>
           </div>

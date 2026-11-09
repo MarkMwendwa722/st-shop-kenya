@@ -24,13 +24,13 @@ function TopBar() {
     <div className="topbar">
       <div className="container topbar-inner">
         <span className="topbar-location">
-          <MapPin size={12} /> Accra Towers, 5th Floor, Shop B12 · Nairobi CBD
+          <MapPin size={12} /> New Al Noor Exhibition, 2nd Floor, Shop C10 · Nairobi CBD
         </span>
         <span>
           <Clock3 size={12} /> Walk-ins welcome · 8:30 AM – 6:30 PM
         </span>
         <span className="topbar-links">
-          <a href="tel:+254795974591">+254 795 974 591</a>
+          <a href="tel:+254790859923">+254 790 859 923</a>
           <span> · </span>
           <Link href="/help">Help Center</Link>
           <span> · </span>

@@ -8,8 +8,8 @@ export function Hero() {
         <p className="eyebrow">Nairobi CBD</p>
         <h1>Everyday finds, kept simple.</h1>
         <p>
-          Appliances, tools, bikes and home goods. Pick up at Accra Towers, or have them sent
-          across Kenya.
+          Appliances, tools, bikes and home goods. Pick up at New Al Noor Exhibition, or have them
+          sent across Kenya.
         </p>
         <div className="hero-buttons">
           <Link className="btn btn-primary" href="/products" data-testid="link-hero-explore">

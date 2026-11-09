@@ -3,7 +3,7 @@ import type { Product } from './data/products';
 export const money = (amount: number) => `KES ${amount.toLocaleString('en-KE')}`;
 
 export const waLink = (message: string) =>
-  `https://wa.me/254795974591?text=${encodeURIComponent(message)}`;
+  `https://wa.me/254790859923?text=${encodeURIComponent(message)}`;
 
 export const productWa = (product: Product, quantity = 1) =>
   waLink(

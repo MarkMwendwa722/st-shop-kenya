@@ -10,12 +10,12 @@ export function Footer() {
               <img src="/logo.png" alt="ST SHOP KE" className="brand-logo" width={1014} height={384} />
             </Link>
             <p>
-              Practical finds for real life. Shop appliances, agriculture equipment, bikes, tablets
-              and home goods with a friendly Nairobi team behind every order.
+              Elevating you with quality &amp; style. Shop appliances, agriculture equipment,
+              bikes, tablets and home goods with a friendly Nairobi team behind every order.
             </p>
-            <a href="tel:+254795974591">+254 795 974 591</a>
+            <a href="tel:+254790859923">+254 790 859 923</a>
             <p>
-              Accra Towers, 5th Floor, Shop B12
+              New Al Noor Exhibition, 2nd Floor, Shop C10
               <br />
               Nairobi CBD, Kenya
             </p>

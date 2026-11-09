@@ -27,7 +27,7 @@ const pillars = [
   { icon: Truck, title: 'Delivery across Kenya', text: 'Trusted courier options to all 47 counties.' },
   { icon: RotateCcw, title: '7-day support promise', text: 'Clear returns guidance from our local team.' },
   { icon: MessageCircle, title: 'Real help on WhatsApp', text: 'Ask questions and request a product video.' },
-  { icon: Store, title: 'Visit us in Nairobi CBD', text: 'Accra Towers, 5th Floor, Shop B12.' },
+  { icon: Store, title: 'Visit us in Nairobi CBD', text: 'New Al Noor Exhibition, 2nd Floor, Shop C10.' },
 ];
 
 export function TrustPillars() {
@@ -112,8 +112,8 @@ export function TrustBanner() {
       </div>
       <div className="store-card">
         <MapPin size={22} />
-        <strong>Accra Towers · Shop B12</strong>
-        <span>5th Floor, Nairobi CBD</span>
+        <strong>New Al Noor Exhibition · Shop C10</strong>
+        <span>2nd Floor, Nairobi CBD</span>
         <span>Open daily · 8:30 AM–6:30 PM</span>
         <Link className="text-link" href="/contact">
           Get directions <ArrowUpRight size={13} />

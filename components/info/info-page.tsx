@@ -16,7 +16,7 @@ const infoContent: Record<
       'Our shelves bring together appliances, agriculture and incubator equipment, bikes, tablets, tools and home goods. We focus on clear product information, friendly help and convenient ways to shop.',
     ],
     points: [
-      'Visit us at Accra Towers, 5th Floor, Shop B12',
+      'Visit us at New Al Noor Exhibition, 2nd Floor, Shop C10',
       'Pick up in Nairobi CBD or arrange countrywide delivery',
       'Talk to our team before ordering via WhatsApp',
     ],
@@ -28,8 +28,8 @@ const infoContent: Record<
       'Questions about stock, delivery or choosing the right product? Our Nairobi team is happy to help.',
     ],
     points: [
-      'Phone: +254 795 974 591',
-      'Accra Towers, 5th Floor, Shop B12, Nairobi CBD',
+      'Phone: +254 790 859 923',
+      'New Al Noor Exhibition, 2nd Floor, Shop C10, Nairobi CBD',
       'Walk-ins welcome · 8:30 AM–6:30 PM',
     ],
   },
@@ -114,7 +114,7 @@ export function InfoPage({ kind }: { kind: InfoKind }) {
             >
               <MessageCircle size={15} /> WhatsApp the team
             </a>
-            <a className="btn btn-soft" href="tel:+254795974591">
+            <a className="btn btn-soft" href="tel:+254790859923">
               <Phone size={15} /> Call us
             </a>
             <Link className="btn btn-soft" href="/track-order">
