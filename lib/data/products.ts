@@ -43,4 +43,4 @@ export type Category = {
 };
 
 export const categories = catalog.categories as Category[];
-export const products = catalog.products as Product[];
+export const products = catalog.products as unknown as Product[];
