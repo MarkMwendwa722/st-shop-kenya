@@ -1,6 +1,6 @@
 import { products as seed, type Product } from '@/lib/data/products';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {

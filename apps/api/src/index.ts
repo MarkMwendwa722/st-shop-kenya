@@ -20,7 +20,11 @@ const port = Number(process.env.PORT ?? 4000);
 const sessionSecret = process.env.ADMIN_SESSION_SECRET ?? 'st-shop-session';
 
 function originAllowed(origin: string | undefined) {
-  return !!origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (!origin) return false;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  if (/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(origin)) return true;
+  const allowed = process.env.ADMIN_ORIGIN ?? process.env.CORS_ORIGIN;
+  return !!allowed && origin === allowed;
 }
 
 function applyCors(req: IncomingMessage, res: ServerResponse) {

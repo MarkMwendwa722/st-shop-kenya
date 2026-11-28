@@ -60,4 +60,6 @@ next-env.d.ts
 # Local shop database and secrets
 apps/api/data/
 .env
+.env.local
+.env*.local
 apps/api/.env

@@ -1,6 +1,6 @@
 import './env.ts';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
-import { getServers, setServers } from 'node:dns';
+import { getServers, promises as dnsPromises, setServers } from 'node:dns';
 import { promisify } from 'node:util';
 import { MongoClient, type ClientSession, type Collection } from 'mongodb';
 import { products as seedProducts } from '../../../lib/data/products.ts';
@@ -8,9 +8,45 @@ import { products as seedProducts } from '../../../lib/data/products.ts';
 // Node reads DNS from the adapter. A loopback resolver (common with local DNS
 // proxies) refuses the SRV query that mongodb+srv needs, while the OS resolver
 // still answers it. Fall back to public resolvers in that case only.
-const dnsServers = getServers().map((server) => server.replace(/^\[|\]$/g, '').split('%')[0]);
-if (dnsServers.length > 0 && dnsServers.every((server) => server === '127.0.0.1' || server === '::1')) {
-  setServers(['1.1.1.1', '8.8.8.8']);
+function ensurePublicDns() {
+  setServers(['1.1.1.1', '8.8.8.8', ...getServers().filter((server) => server !== '1.1.1.1' && server !== '8.8.8.8')]);
+}
+
+ensurePublicDns();
+
+async function resolveMongoUri(uri: string) {
+  ensurePublicDns();
+  if (!uri.startsWith('mongodb+srv://')) return uri;
+
+  const parsed = new URL(uri.replace(/^mongodb\+srv:/, 'https:'));
+  const hostname = parsed.hostname;
+  const auth =
+    parsed.username || parsed.password
+      ? `${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}@`
+      : '';
+  const dbPath = parsed.pathname || '/';
+  const params = new URLSearchParams(parsed.search);
+
+  const [srvRecords, txtRecords] = await Promise.all([
+    dnsPromises.resolveSrv(`_mongodb._tcp.${hostname}`),
+    dnsPromises.resolveTxt(hostname).catch(() => [] as string[][]),
+  ]);
+
+  for (const chunks of txtRecords) {
+    const text = chunks.join('');
+    for (const part of text.split('&')) {
+      const [key, value] = part.split('=');
+      if (key && value && !params.has(key)) params.set(key, value);
+    }
+  }
+
+  params.set('tls', 'true');
+  const hosts = srvRecords
+    .sort((a, b) => a.priority - b.priority || b.weight - a.weight)
+    .map((record) => `${record.name}:${record.port}`)
+    .join(',');
+
+  return `mongodb://${auth}${hosts}${dbPath}?${params.toString()}`;
 }
 
 export type Visual =
@@ -96,8 +132,8 @@ export const ORDER_STATUSES = [
   'Cancelled',
 ] as const;
 
-const uri = process.env.MONGODB_URI;
-if (!uri) throw new Error('MONGODB_URI is missing. Add it to apps/api/.env.');
+const configuredUri = process.env.MONGODB_URI;
+if (!configuredUri) throw new Error('MONGODB_URI is missing. Add it to apps/api/.env.');
 
 const scrypt = promisify(scryptCallback);
 
@@ -109,11 +145,19 @@ type AdminDoc = {
   passwordSalt: string;
 };
 
-const client = new MongoClient(uri);
-const database = client.db();
-const products: Collection<ProductDoc> = database.collection('products');
-const orders: Collection<OrderDoc> = database.collection('orders');
-const admins: Collection<AdminDoc> = database.collection('admins');
+let client = new MongoClient(configuredUri);
+let database = client.db();
+let products: Collection<ProductDoc> = database.collection('products');
+let orders: Collection<OrderDoc> = database.collection('orders');
+let admins: Collection<AdminDoc> = database.collection('admins');
+
+function bindCollections(next: MongoClient) {
+  client = next;
+  database = client.db();
+  products = database.collection('products');
+  orders = database.collection('orders');
+  admins = database.collection('admins');
+}
 
 function fromProduct(doc: ProductDoc | null): Product | null {
   if (!doc) return null;
@@ -133,6 +177,11 @@ async function hashPassword(password: string, salt = randomBytes(16).toString('h
 }
 
 export async function connect() {
+  const uri = await resolveMongoUri(configuredUri);
+  if (uri !== configuredUri) {
+    await client.close().catch(() => undefined);
+    bindCollections(new MongoClient(uri));
+  }
   await client.connect();
   await products.createIndex({ slug: 1 }, { unique: true });
   await orders.createIndex({ createdAt: -1 });
