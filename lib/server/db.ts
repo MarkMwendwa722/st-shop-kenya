@@ -288,7 +288,8 @@ async function writeProduct(product: Product) {
   const { products } = await store();
   const taken = await products.findOne({ slug: product.slug, _id: { $ne: product.id } });
   if (taken) throw new Error('Another product already uses that slug');
-  await products.replaceOne({ _id: product.id }, { ...product, _id: product.id }, { upsert: true });
+  const doc: ProductDoc = { ...product, _id: product.id };
+  await products.replaceOne({ _id: product.id }, doc, { upsert: true });
 }
 
 export async function listProducts() {
