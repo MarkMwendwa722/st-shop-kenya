@@ -63,8 +63,8 @@ On the storefront Vercel project set:
 
 If the admin app is a second Vercel project, set:
 
-- `NEXT_PUBLIC_API_URL=https://st-shop-kenya.vercel.app/api`
-- `NEXT_PUBLIC_STORE_URL=https://st-shop-kenya.vercel.app`
+- `NEXT_PUBLIC_API_URL=https://www.stshop.co.ke/api`
+- `NEXT_PUBLIC_STORE_URL=https://www.stshop.co.ke`
 
 In Atlas Network Access, allow Vercel egress (`0.0.0.0/0` is the usual choice for serverless).
 

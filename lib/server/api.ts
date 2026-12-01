@@ -22,8 +22,14 @@ export function withCors(request: Request, response: NextResponse) {
   return response;
 }
 
-export function json(request: Request, status: number, body: unknown) {
-  return withCors(request, NextResponse.json(body, { status }));
+export function json(
+  request: Request,
+  status: number,
+  body: unknown,
+  headers?: HeadersInit,
+) {
+  const response = NextResponse.json(body, { status, headers });
+  return withCors(request, response);
 }
 
 export function options(request: Request) {

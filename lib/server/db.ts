@@ -3,6 +3,11 @@ import { getServers, promises as dnsPromises, setServers } from 'node:dns';
 import { promisify } from 'node:util';
 import { MongoClient, type ClientSession, type Collection } from 'mongodb';
 import { products as seedProducts, type Product, type Visual } from '@/lib/data/products';
+import {
+  getCachedProductList,
+  invalidateProductCache,
+  setCachedProductList,
+} from '@/lib/server/product-cache';
 
 function ensurePublicDns() {
   // Always prefer public resolvers first. Windows loopback DNS stubs often refuse
@@ -88,10 +93,11 @@ type AdminDoc = {
 type DbCache = {
   client: MongoClient | null;
   ready: Promise<void> | null;
+  bootstrapped: boolean;
 };
 
 const globalForMongo = globalThis as typeof globalThis & { __stShopDb?: DbCache };
-const cache: DbCache = globalForMongo.__stShopDb ?? { client: null, ready: null };
+const cache: DbCache = globalForMongo.__stShopDb ?? { client: null, ready: null, bootstrapped: false };
 globalForMongo.__stShopDb = cache;
 
 const visuals = new Set<Visual>([
@@ -174,10 +180,14 @@ export async function connect() {
       const uri = await resolveMongoUri(getUri());
       if (!cache.client) cache.client = new MongoClient(uri);
       await cache.client.connect();
-      await bootstrap(cache.client);
+      if (!cache.bootstrapped) {
+        await bootstrap(cache.client);
+        cache.bootstrapped = true;
+      }
     })().catch((error) => {
       cache.client = null;
       cache.ready = null;
+      cache.bootstrapped = false;
       throw error;
     });
   }
@@ -290,12 +300,18 @@ async function writeProduct(product: Product) {
   if (taken) throw new Error('Another product already uses that slug');
   const doc: ProductDoc = { ...product, _id: product.id };
   await products.replaceOne({ _id: product.id }, doc, { upsert: true });
+  invalidateProductCache();
 }
 
 export async function listProducts() {
+  const cached = getCachedProductList();
+  if (cached) return cached;
+
   const { products } = await store();
   const docs = await products.find().sort({ name: 1 }).collation({ locale: 'en', strength: 2 }).toArray();
-  return docs.map((doc) => fromProduct(doc)!);
+  const list = docs.map((doc) => fromProduct(doc)!);
+  setCachedProductList(list);
+  return list;
 }
 
 export async function findProduct(key: string) {
@@ -315,6 +331,7 @@ export async function saveProduct(input: ProductInput, id?: string) {
 export async function removeProduct(id: string) {
   const { products } = await store();
   const result = await products.deleteOne({ _id: id });
+  if (result.deletedCount > 0) invalidateProductCache();
   return result.deletedCount > 0;
 }
 

@@ -63,3 +63,5 @@ apps/api/data/
 .env.local
 .env*.local
 apps/api/.env
+.env
+!.env.example
